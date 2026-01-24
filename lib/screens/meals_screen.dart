@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:meal_recipe_app/data/meal_data.dart';
 import 'package:meal_recipe_app/models/meals_model.dart';
-import 'package:meal_recipe_app/screens/data/meal_data.dart';
 import 'package:meal_recipe_app/screens/meal_data_screen.dart';
 import 'package:meal_recipe_app/widget/item_trate.dart';
 
@@ -47,7 +47,18 @@ class MealsScreen extends StatelessWidget {
 
               child: Stack(
                 children: [
-                  Image.network(filteredMeals[index].imgURL),
+                  Hero(
+                    tag: filteredMeals[index].id,
+                    child: AspectRatio(     
+                      aspectRatio: 16 / 9,      //make the images looks same size 
+                      child: Image.network(
+                        filteredMeals[index].imgURL,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                      ),
+                    ),
+                  ),
+
                   Positioned(
                     bottom: 0,
                     left: 0,

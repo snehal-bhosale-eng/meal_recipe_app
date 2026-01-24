@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:meal_recipe_app/screens/category_screen.dart';
-import 'package:meal_recipe_app/screens/fevourite_screen.dart';
+import 'package:meal_recipe_app/screens/fevorite_screen.dart';
 
 class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
   @override
   State<HomeScreen> createState() => HomeScreenStates();
 }

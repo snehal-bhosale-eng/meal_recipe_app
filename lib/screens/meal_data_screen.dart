@@ -1,32 +1,47 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meal_recipe_app/models/meals_model.dart';
+import 'package:meal_recipe_app/provider/fevorite_provider.dart';
+import 'package:meal_recipe_app/widget/snackbar.dart';
 
-class MealDataScreen extends StatefulWidget {
+class MealDataScreen extends ConsumerWidget {
   final MealsModel meal;
   const MealDataScreen({super.key, required this.meal});
 
   @override
-  State<MealDataScreen> createState() => _MealDataScreenState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final List<MealsModel> favoriteMeals = ref.watch(favoriteMealProvider);
+    final isFav = favoriteMeals.contains(meal);
 
-class _MealDataScreenState extends State<MealDataScreen> {
-  bool _isfave= false;
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.meal.title,
+          meal.title,
           style: TextStyle(fontSize: 20, color: Colors.white),
         ),
-        
+
         actions: [
-          IconButton(onPressed:() {
-            setState(() {
-              _isfave=!_isfave;
-            });
+          IconButton(
+            onPressed: () {
+             final wasAdd= 
+             ref.read(favoriteMealProvider.notifier).toggleMealFavStatus(meal);
+             showSnackbar(context, wasAdd: wasAdd);
+             
+            },
             
-          }, icon:Icon( _isfave?Icons.favorite:Icons.favorite_border))
+            icon: AnimatedSwitcher(
+              duration: Duration(milliseconds: 100),
+              transitionBuilder: (child, animation) {
+                return RotationTransition(turns: Tween(begin: 0.5, end: 1.0).animate(animation), child: child,);
+              },
+
+              child: Icon(
+                isFav ? Icons.favorite : Icons.favorite_border,
+                color: isFav ? Colors.red : Colors.white,
+                key: ValueKey(isFav) ,
+              ),
+            ),
+          ),
         ],
         backgroundColor: Colors.transparent,
       ),
@@ -34,7 +49,14 @@ class _MealDataScreenState extends State<MealDataScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Image.network(widget.meal.imgURL, width: double.infinity, height: 300),
+            Hero(
+              tag: meal.id,
+              child:AspectRatio(aspectRatio: 16/9,
+              child: Image.network(meal.imgURL, 
+              width: double.infinity,
+              height: 300)
+              )
+              ),
 
             const SizedBox(height: 20),
 
@@ -51,7 +73,7 @@ class _MealDataScreenState extends State<MealDataScreen> {
             ),
 
             //to seprate items from the list and display
-            ...widget.meal.ingredients.map((item) {
+            ...meal.ingredients.map((item) {
               return Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Text(item, style: TextStyle(color: Colors.white)),
@@ -72,7 +94,7 @@ class _MealDataScreenState extends State<MealDataScreen> {
               ),
             ),
 
-            ...widget.meal.steps.map((item) {
+            ...meal.steps.map((item) {
               return Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Text(
@@ -107,10 +129,10 @@ class _MealDataScreenState extends State<MealDataScreen> {
                 childAspectRatio: 4, // makes each item look like a row
               ),
               children: [
-                _buildBoolText("Gluten Free:", widget.meal.isGlutenFree),
-                _buildBoolText("Lactose Free:", widget.meal.isLactoseFree),
-                _buildBoolText("Vegan:", widget.meal.isVegen),
-                _buildBoolText("Vegetarian:", widget.meal.isVegetarin),
+                _buildBoolText("Gluten Free:", meal.isGlutenFree),
+                _buildBoolText("Lactose Free:", meal.isLactoseFree),
+                _buildBoolText("Vegan:", meal.isVegen),
+                _buildBoolText("Vegetarian:", meal.isVegetarin),
               ],
             ),
           ],
